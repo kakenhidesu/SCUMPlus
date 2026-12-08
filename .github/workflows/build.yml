@@ -1,0 +1,59 @@
+name: Build Dylib
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Theos
+        uses: actions/checkout@v4
+        with:
+          repository: theos/theos
+          path: theos
+          submodules: recursive
+
+      - name: Cache Theos SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: theos/sdks
+          key: ios-sdk-16.5
+
+      - name: Download iOS SDK
+        if: steps.cache-sdk.outputs.cache-hit != 'true'
+        run: |
+          curl -LO https://github.com/theos/sdks/archive/master.zip
+          unzip -q master.zip
+          mkdir -p theos/sdks
+          cp -a sdks-master/*.sdk theos/sdks/ 2>/dev/null || true
+
+      - name: Setup toolchain
+        run: brew install ldid make
+
+      - name: Build
+        run: |
+          export THEOS=$(pwd)/theos
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make clean
+          make FINALPACKAGE=1
+
+      - name: Stage dylib
+        run: |
+          mkdir -p output
+          cp .theos/obj/SCUMPlus.dylib output/
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCUMPlus.dylib
+          path: output/SCUMPlus.dylib

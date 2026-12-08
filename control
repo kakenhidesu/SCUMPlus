@@ -1,0 +1,11 @@
+Package: com.kakenhi.scumplus
+Name: SCUM+
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: SoundCloud Ultimate Mod. Based on SCMusicPlusRevanced by schultzyyy271.
+Author: kakenhi
+Maintainer: kakenhi
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
+Conflicts: com.schultzyyy.scmusicplusrevanced
+Replaces: com.schultzyyy.scmusicplusrevanced
