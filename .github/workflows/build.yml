@@ -26,16 +26,25 @@ jobs:
         id: cache-sdk
         uses: actions/cache@v4
         with:
-          path: theos/sdks
-          key: ios-sdk-16.5
+          path: theos/sdks/iPhoneOS16.5.sdk
+          key: theos-iphoneos-16.5-0222fd54
 
-      - name: Download iOS SDK
+      - name: Checkout iPhoneOS 16.5 SDK
         if: steps.cache-sdk.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: theos/sdks
+          ref: 0222fd5413cf4b9af096f37b4621afa2688572f7
+          path: theos/sdks
+          sparse-checkout: iPhoneOS16.5.sdk
+          persist-credentials: false
+
+      - name: Verify iPhoneOS SDK
         run: |
-          curl -LO https://github.com/theos/sdks/archive/master.zip
-          unzip -q master.zip
-          mkdir -p theos/sdks
-          cp -a sdks-master/*.sdk theos/sdks/ 2>/dev/null || true
+          cd theos/sdks/iPhoneOS16.5.sdk
+          test -f SDKSettings.plist
+          test -f System/Library/Frameworks/UIKit.framework/Headers/UIKit.h
+          test -f usr/lib/libSystem.tbd
 
       - name: Setup toolchain
         run: brew install ldid make
